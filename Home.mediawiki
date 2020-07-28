@@ -1,2 +1,4 @@
-Welcome to the bubble_game wiki!
-[Golden AMI Wiki Page]( # Golden AMI Wiki Page)
+Introduction
+So, you want to help us make Oozie better? Our development model is, essentially, a pull based model with a consensus building phase modeled after the Apache's voting process. We don't have a formal role of a committer, though (remember -- we are following a pull, not a push model for applying changes). In fact, according to our policy nobody can ever commit his or her own changes.
+
+What to consider before contributing
