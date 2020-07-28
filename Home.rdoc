@@ -2,7 +2,7 @@
 
 
 
-Automatic Golden AMI Setup
+= Automatic Golden AMI Setup
 
 
 
