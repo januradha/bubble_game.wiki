@@ -1,4 +1,103 @@
-Introduction
-So, you want to help us make Oozie better? Our development model is, essentially, a pull based model with a consensus building phase modeled after the Apache's voting process. We don't have a formal role of a committer, though (remember -- we are following a pull, not a push model for applying changes). In fact, according to our policy nobody can ever commit his or her own changes.
 
-What to consider before contributing
+
+
+
+Automatic Golden AMI Setup
+
+
+
+
+
+
+
+
+
+
+
+Version History
+
+SL No:	Version number	Date Modified	Author	Reviewer 1	Reviewer 2	Comments
+1	1.0	1th April 2020	Ritesh	Neil/Mike		Initial version
+2	1.1	6th July 2020	Siddhartha /Anuradha Jena/Narmada	Ritesh	Siddhartha	Updated with GitHub Actions
+
+Table of Contents
+
+Introduction	2
+Purpose And Objective	3
+Scope	3
+Architectureal Diagram	3
+GitHub Build files.	4
+Configuration	4
+PreBuild	4
+Build	5
+POST Build	8
+Summary	8
+
+Introduction
+This document outlines steps to build an AMI using GitHub Repository, GitHub Actions and HashiCorp Packer.
+GitHub Actions helps to automate software development workflows in the same place it stores code and collaborate on pull requests and issues. We can write individual tasks, called actions, and combine them to create a custom workflow. Workflows are custom automated processes that can set up in GitHub Repository to build, test, package, release, or deploy any code project on GitHub.
+Purpose And Objective
+ The purpose of the document is to 
+Create a GitHub workflow that will create GitHub Actions with GitHub Repository.
+As the files uploaded to GitHub Repository the GitHub Actions process will trigger an packer build to create an AMI
+HashiCorp Packer template spin up an EC2 instance, update the packages and create an AMI out of it. 
+Scope
+GitHub Repository will be the source code repository.
+GitHub Actions will be used to setup jobs, checkout Repo, Inspect and validate packer template and then Build Artifacts. 
+Packer template spins up required infrastructure, install, update the required packages and harden then OS.
+ The end result will be a desired AMI.
+Architectureal Diagram
+
+1.Check out the GitHub Repository and modify the AMI configuration file.
+2.Commit and push the changes to Git repository
+3.Once we push the code to the GitHub, GitHub actions will fetch the workflow file. It Inspect and validate packer template. Packer will install all the desired packages and hardens the OS. The end result will be an AMI.
+4.Post AMI creation, CloudWatch event will trigger and SNS notifications will be sent to the subscribed users.
+
+GitHub Build files.
+Attached the files and templates required to build the AMI.
+
+Configuration
+PreBuild
+Step1: Run CloudFormation to create SNS (One-time setup)
+a) Run the CloudFormation template to provision the CloudWatch infrastructure to monitor the new AMI creations and send SNS notifications.
+Step2: Create the repo and add credentials to the project
+c) Create a New Private repository in GitHub Account.
+d) Add AWS Credentials under GitHub Private Repository Setting -> secrets -> Add New Secret, these credentials are used to access the AWS account to launch temporary EC2 and create an AMI
+
+
+
+Build
+Step1: Modify the ubuntu-ami.json file
+a)Download and unzip the zip file from above link ,edit the configuration file and change the region and source_ami (base AMI id to install packages).
+b)Modify the ssh_username as per the OS type.
+LINUX DISTRO	DEFAULT USERNAME
+AMAZON LINUX	ec2-user
+REDHAT	ec2-user
+SUSE	ec2-user
+CENTOS	root
+UBUNTU	ubuntu
+DEBIAN	admin
+
+
+
+a) Check-in the code to the repository using below commands
+git add -A
+git commit -m “Push Local Changes to create AMI”
+git push origin master
+
+
+
+b) Workflow actions will run from  “.github/workflows/packer-build.yml” ,we can modify this workflow to perform different actions.
+
+
+
+
+
+c) On Successful completion of Job an AMI will be created under AMI tab in AWS account.
+
+POST Build
+Once the build is done then a notification will be triggered from SNS to the subscribers along with AMI details.
+
+Summary                                                  
+
+This solution helps to create an AMI using GitHub actions and a packer.
